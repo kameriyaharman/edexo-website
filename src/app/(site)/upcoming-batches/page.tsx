@@ -13,6 +13,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
   const st = await getSettings();
   return pageMeta({
+    keywords: s(st, 'batchesSeoKeywords'),
     title: s(st, 'batchesSeoTitle') || 'Upcoming Batches — German & Foreign Language Classes',
     description: s(st, 'batchesSeoDescription') || 'New batch dates, days, class timings, mode and seats for German, French and other language courses at Edexo, online and at our Delhi centres. Book a free demo.',
     path: '/upcoming-batches',

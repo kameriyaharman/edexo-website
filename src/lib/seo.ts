@@ -3,6 +3,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { getSettings, s, on, imageId, type Settings } from './settings';
 import { mediaUrl } from './format';
+import { autoKeywords, longTitle } from './seo-auto.mjs';
 
 export function siteUrl(): string {
   return (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -21,7 +22,7 @@ export const abs = (path: string) => (/^https?:/.test(path) ? path : siteUrl() +
 
 /** Builds full metadata for a page: title, description, canonical, Open Graph, Twitter. */
 export async function pageMeta(opts: {
-  title?: string | null; description?: string | null; path: string; imageId?: number | null;
+  title?: string | null; description?: string | null; keywords?: string | null; path: string; imageId?: number | null;
   type?: 'website' | 'article'; publishedTime?: Date | null; noindex?: boolean;
 }): Promise<Metadata> {
   const st = await getSettings();
@@ -35,10 +36,14 @@ export async function pageMeta(opts: {
   const url = abs(opts.path);
   // titles that already carry the brand ("… | Edexo", "… – Edexo") must not get " | Edexo" appended again
   const branded = !!opts.title && new RegExp(`\\b${siteName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(opts.title);
-  const fullTitle = opts.title ? (branded ? opts.title : `${opts.title} | ${siteName}`) : title;
+  const baseTitle = opts.title ? (branded ? opts.title : `${opts.title} | ${siteName}`) : title;
+  // SEO audit: Google titles must be at least 55 characters — short ones get a brand/place ending
+  const fullTitle: string = longTitle(baseTitle) || baseTitle;
+  const keywords = (opts.keywords || '').trim() || (opts.path === '/' ? s(st, 'seoKeywords') : '') || autoKeywords(fullTitle);
   return {
-    title: opts.title && !branded ? opts.title : { absolute: fullTitle },
+    title: { absolute: fullTitle },
     description,
+    keywords: keywords || undefined,
     alternates: { canonical: url },
     openGraph: {
       type: opts.type ?? 'website', url, siteName, title: fullTitle, description, locale: 'en_IN',

@@ -10,7 +10,7 @@ import { Ticks } from '@/components/site/Platform';
 
 export async function generateMetadata(): Promise<Metadata> {
   const st = await getSettings();
-  return pageMeta({ title: s(st, 'enrollSeoTitle').trim() || 'Enroll Now — Choose Your Course & Pay Online', description: s(st, 'enrollSeoDescription').trim() || 'Enroll in an Edexo language course: choose your language and level, online or offline, and pay securely online.', path: '/enroll' });
+  return pageMeta({ title: s(st, 'enrollSeoTitle').trim() || 'Enroll Now — Choose Your Course & Pay Online', description: s(st, 'enrollSeoDescription').trim() || 'Enroll in an Edexo language course: choose your language and level, online or offline, and pay securely online.', keywords: s(st, 'enrollSeoKeywords'), path: '/enroll' });
 }
 
 export default async function EnrollPage({ searchParams }: { searchParams: Promise<{ course?: string; program?: string }> }) {

@@ -8,6 +8,7 @@ import { FeesPage } from '@/components/site/Templates';
 export async function generateMetadata(): Promise<Metadata> {
   const st = await getSettings();
   return pageMeta({
+    keywords: s(st, 'coursesSeoKeywords'),
     title: s(st, 'coursesSeoTitle', 'Courses & Fees'),
     description: s(st, 'coursesSeoDescription', 'Course fees for every Edexo language program — online and offline.'),
     path: '/courses',

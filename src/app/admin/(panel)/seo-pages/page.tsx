@@ -5,6 +5,7 @@ import { getSettings, s } from '@/lib/settings';
 import { getBranches, getPrograms, type CourseRow } from '@/lib/data';
 import { courseFacts } from '@/lib/course-seo';
 import { siteUrl } from '@/lib/seo';
+import { autoKeywords, courseKeywords, locationKeywords, pageKeywords, programKeywords } from '@/lib/seo-auto.mjs';
 import { ROHINI_GERMAN_DEFAULTS, ROHINI_GERMAN_PATH } from '@/components/site/GermanRohiniPage';
 import { placeName } from '@/components/site/LocationPage';
 import { SeoRow, type SeoRowData } from '@/admin/SeoRow';
@@ -28,15 +29,17 @@ export default async function SeoPages({ searchParams }: Props) {
 
   const fixed = (label: string, url: string, key: string, autoTitle: string, autoDescription: string, extra: Partial<SeoRowData> = {}): SeoRowData => ({
     key: `main-${key}`, url, label, group: 'main', live: true,
-    title: s(st, `${key}SeoTitle`), description: s(st, `${key}SeoDescription`), autoTitle, autoDescription,
-    hidden: { kind: 'setting', titleKey: `${key}SeoTitle`, descKey: `${key}SeoDescription` }, ...extra,
+    title: s(st, `${key}SeoTitle`), description: s(st, `${key}SeoDescription`), keywords: s(st, `${key}SeoKeywords`),
+    autoTitle, autoDescription, autoKeywords: autoKeywords(autoTitle),
+    hidden: { kind: 'setting', titleKey: `${key}SeoTitle`, descKey: `${key}SeoDescription`, kwKey: `${key}SeoKeywords` }, ...extra,
   });
 
   const rows: SeoRowData[] = [
     {
       key: 'main-home', url: '/', label: 'Home page', group: 'main', live: true, noSuffix: true,
-      title: s(st, 'seoTitle'), description: homeDesc, autoTitle: s(st, 'siteName', 'Edexo'), autoDescription: '',
-      hidden: { kind: 'setting', titleKey: 'seoTitle', descKey: 'seoDescription' },
+      title: s(st, 'seoTitle'), description: homeDesc, keywords: s(st, 'seoKeywords'), autoTitle: s(st, 'siteName', 'Edexo'), autoDescription: '',
+      autoKeywords: autoKeywords(s(st, 'seoTitle') || 'German Language Institute in Delhi'),
+      hidden: { kind: 'setting', titleKey: 'seoTitle', descKey: 'seoDescription', kwKey: 'seoKeywords' },
     },
     fixed('Courses & Fees', '/courses', 'courses', 'Courses & Fees', 'Course fees for every Edexo language program — online and offline.'),
     fixed('Upcoming batches', '/upcoming-batches', 'batches', 'Upcoming Batches — German & Foreign Language Classes', 'New batch dates, days, class timings, mode and seats for German, French and other language courses at Edexo, online and at our Delhi centres. Book a free demo.'),
@@ -52,6 +55,7 @@ export default async function SeoPages({ searchParams }: Props) {
   for (const l of langs) rows.push({
     key: `programs-${l.id}`, url: `/${l.slug}`, label: l.name, group: 'programs', live: l.active,
     title: l.seoTitle ?? '', description: l.seoDescription ?? '', autoTitle: l.title || l.name, autoDescription: l.intro || homeDesc,
+    keywords: l.seoKeywords ?? '', autoKeywords: programKeywords({ name: l.name, title: l.title }),
     hidden: { kind: 'languages', id: String(l.id) }, editHref: `/admin/languages/${l.id}`,
   });
 
@@ -64,6 +68,7 @@ export default async function SeoPages({ searchParams }: Props) {
     rows.push({
       key: `courses-${c.id}`, url: `/${c.slug}`, label: c.title, group: 'courses', live: c.published && (l?.active ?? true),
       title: c.seoTitle ?? '', description: c.seoDescription ?? '', autoTitle: f.seoTitle, autoDescription: f.seoDescription,
+      keywords: c.seoKeywords ?? '', autoKeywords: courseKeywords({ title: c.title, language: l?.category === 'kids' ? '' : l?.name, level: c.level }),
       hidden: { kind: 'courses', id: String(c.id) }, editHref: `/admin/courses/${c.id}`,
     });
   }
@@ -71,12 +76,14 @@ export default async function SeoPages({ searchParams }: Props) {
   for (const p of await db.select().from(schema.pages).orderBy(asc(schema.pages.sort), asc(schema.pages.id))) rows.push({
     key: `pages-${p.id}`, url: `/${p.slug}`, label: p.title, group: 'pages', live: p.published,
     title: p.seoTitle ?? '', description: p.seoDescription ?? '', autoTitle: p.title, autoDescription: p.subtitle || homeDesc,
+    keywords: p.seoKeywords ?? '', autoKeywords: pageKeywords({ title: p.seoTitle || p.title, kind: p.kind, slug: p.slug }),
     hidden: { kind: 'pages', id: String(p.id) }, editHref: `/admin/pages/${p.id}`,
   });
 
   for (const l of await db.select().from(schema.locations).orderBy(asc(schema.locations.sort), asc(schema.locations.id))) rows.push({
     key: `locations-${l.id}`, url: `/${l.slug}`, label: l.name, group: 'locations', live: l.active,
     title: l.seoTitle ?? '', description: l.seoDescription ?? '',
+    keywords: l.seoKeywords ?? '', autoKeywords: locationKeywords({ place: placeName(l) }),
     autoTitle: `German & Foreign Language Classes in ${placeName(l)}`,
     autoDescription: `Language classes for students in ${placeName(l)} — German A1–C2, French, Spanish, Japanese and more, online and offline.`,
     hidden: { kind: 'locations', id: String(l.id) }, editHref: `/admin/locations/${l.id}`,
@@ -85,6 +92,7 @@ export default async function SeoPages({ searchParams }: Props) {
   for (const p of await db.select().from(schema.posts).orderBy(desc(schema.posts.publishedAt), desc(schema.posts.id))) rows.push({
     key: `posts-${p.id}`, url: `/blog/${p.slug}`, label: p.title, group: 'posts', live: p.published,
     title: p.seoTitle ?? '', description: p.seoDescription ?? '', autoTitle: p.title, autoDescription: p.excerpt || homeDesc,
+    keywords: p.seoKeywords ?? '', autoKeywords: pageKeywords({ title: p.seoTitle || p.title, kind: 'post', category: p.category, slug: `blog/${p.slug}` }),
     hidden: { kind: 'posts', id: String(p.id) }, editHref: `/admin/posts/${p.id}`,
   });
 
@@ -103,7 +111,7 @@ export default async function SeoPages({ searchParams }: Props) {
       <div className="a-top">
         <div>
           <h1><span className="a-title-ic"><Icon name="search" size={22} /></span>SEO – all pages</h1>
-          <p>Google title and description for every page of the website. Leave a box empty to use the automatic text shown in grey. {custom} of {rows.length} pages have custom text.</p>
+          <p>Google title, description and keywords for every page of the website. Titles should be 55–60 characters. Leave a box empty to use the automatic text shown in grey. {custom} of {rows.length} pages have custom text.</p>
         </div>
         <div className="a-top-actions"><Link className="a-btn" href="/admin/settings/seo"><Icon name="filter" size={15} />Site-wide SEO settings</Link></div>
       </div>

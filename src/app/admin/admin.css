@@ -309,6 +309,7 @@ details[open] .a-panel-caret { transform: rotate(180deg); }
 .seo-field > span { display: flex; justify-content: space-between; }
 .seo-field .a-input { width: 100%; font-weight: 400; font-size: 14px; color: var(--navy-dark); }
 .seo-field textarea.a-input { resize: vertical; min-height: 64px; line-height: 1.5; }
+.seo-field.seo-kw { grid-column: 1 / -1; }
 .seo-count { font-weight: 700; font-variant-numeric: tabular-nums; }
 .seo-count.good { color: #12805C; } .seo-count.warn { color: #B26A00; } .seo-count.bad { color: #C0281B; } .seo-count.muted { color: var(--a-muted); }
 .seo-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 14px; }

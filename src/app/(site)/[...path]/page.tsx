@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { getBranches, getCourse, getLocation, getPage, getProgram } from '@/lib/data';
 import { courseFacts } from '@/lib/course-seo';
+import { courseKeywords, locationKeywords, programKeywords } from '@/lib/seo-auto.mjs';
 import { LocationPage, placeName } from '@/components/site/LocationPage';
 import { findRedirect, pageMeta } from '@/lib/seo';
 import { CoursePage, LandingPage, ProgramPage } from '@/components/site/Templates';
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await resolve(params);
   if ('page' in r && r.page) {
     const p = r.page;
-    return pageMeta({ title: p.seoTitle || p.title, description: p.seoDescription || p.subtitle, path: `/${p.slug}`, imageId: p.imageId });
+    return pageMeta({ title: p.seoTitle || p.title, description: p.seoDescription || p.subtitle, keywords: p.seoKeywords, path: `/${p.slug}`, imageId: p.imageId });
   }
   if ('course' in r && r.course) {
     const c = r.course;
@@ -38,18 +39,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return pageMeta({
       title: c.seoTitle || f.seoTitle,
       description: c.seoDescription || f.seoDescription,
+      keywords: c.seoKeywords || courseKeywords({ title: c.title, language: r.program?.category === 'kids' ? '' : c.languageName, level: c.level }),
       path: `/${c.slug}`, imageId: c.imageId,
     });
   }
   if ('program' in r && r.program) {
     const p = r.program;
-    return pageMeta({ title: p.seoTitle || p.title || p.name, description: p.seoDescription || p.intro, path: `/${p.slug}`, imageId: p.imageId });
+    return pageMeta({ title: p.seoTitle || p.title || p.name, description: p.seoDescription || p.intro, keywords: p.seoKeywords || programKeywords({ name: p.name, title: p.title }), path: `/${p.slug}`, imageId: p.imageId });
   }
   if ('location' in r && r.location) {
     const l = r.location;
     return pageMeta({
       title: l.seoTitle || `German & Foreign Language Classes in ${placeName(l)}`,
       description: l.seoDescription || `Language classes for students in ${placeName(l)} — German A1–C2, French, Spanish, Japanese and more, online and offline.`,
+      keywords: l.seoKeywords || locationKeywords({ place: placeName(l) }),
       path: `/${l.slug}`, imageId: l.imageId,
     });
   }

@@ -14,6 +14,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const { category } = await searchParams;
   const cat = BLOG_CATEGORIES.find((c) => categorySlug(c) === category);
   return pageMeta({
+    keywords: s(st, 'blogSeoKeywords'),
     title: cat ? `${cat} — Articles & Guides` : s(st, 'blogSeoTitle', 'Language Learning Blog — Tips, Exams & Study Abroad'),
     description: s(st, 'blogSeoDescription', 'Tips, exam guides and study/work abroad articles from the Edexo team.'),
     path: '/blog', noindex: !!cat,

@@ -20,7 +20,7 @@ const STOP = new Set(['the', 'and', 'for', 'with', 'how', 'why', 'what', 'your',
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPost((await params).slug);
   if (!p) return {};
-  return pageMeta({ title: p.seoTitle || p.title, description: p.seoDescription || p.excerpt, path: `/blog/${p.slug}`, imageId: p.coverId, type: 'article', publishedTime: p.publishedAt });
+  return pageMeta({ title: p.seoTitle || p.title, description: p.seoDescription || p.excerpt, keywords: p.seoKeywords, path: `/blog/${p.slug}`, imageId: p.coverId, type: 'article', publishedTime: p.publishedAt });
 }
 
 export default async function PostPage({ params }: Props) {

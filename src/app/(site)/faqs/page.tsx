@@ -10,7 +10,7 @@ import { Icon } from '@/components/Icon';
 
 export async function generateMetadata(): Promise<Metadata> {
   const st = await getSettings();
-  return pageMeta({ title: s(st, 'faqsSeoTitle').trim() || 'FAQs — Courses, Fees, Online Classes & Exams', description: s(st, 'faqsSeoDescription').trim() || 'Answers to common questions about Edexo language courses, fees, online classes, exam preparation and study abroad.', path: '/faqs' });
+  return pageMeta({ title: s(st, 'faqsSeoTitle').trim() || 'FAQs — Courses, Fees, Online Classes & Exams', description: s(st, 'faqsSeoDescription').trim() || 'Answers to common questions about Edexo language courses, fees, online classes, exam preparation and study abroad.', keywords: s(st, 'faqsSeoKeywords'), path: '/faqs' });
 }
 
 export default async function FaqsPage() {

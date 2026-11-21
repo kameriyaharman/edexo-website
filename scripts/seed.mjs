@@ -626,6 +626,84 @@ async function upgrades() {
     if (!String(d.gtmId || '').trim()) d.gtmId = 'GTM-K3XJPMCS';
   });
 
+  await apply('2026-11-seo-titles-keywords', async (d) => {
+    // SEO audit (Nov 2026): every Google title 55+ characters, and meta keywords on every page
+    const A = await import('../src/lib/seo-auto.mjs');
+    const short = (t) => A.brandTitle(t).length < A.TITLE_MIN;
+    const fix = (t) => A.longTitle(t);
+
+    // fixed pages (titles live in Settings)
+    const CURATED = {
+      seoTitle: 'German Language Institute in Delhi – A1 to C2 Course | Edexo',
+      contactSeoTitle: 'Contact Edexo – Language Institute in Rohini & Dwarka, Delhi',
+    };
+    const MAIN = {
+      seoTitle: d.siteName || 'Edexo',
+      coursesSeoTitle: 'Courses & Fees',
+      blogSeoTitle: 'Language Learning Blog — Tips, Exams & Study Abroad',
+      contactSeoTitle: 'Contact Edexo — Rohini & Dwarka, Delhi',
+      faqsSeoTitle: 'FAQs — Courses, Fees, Online Classes & Exams',
+      areasSeoTitle: 'Areas We Serve — Language Classes across North & North-West Delhi | Edexo',
+      enrollSeoTitle: 'Enroll Now — Choose Your Course & Pay Online',
+      batchesSeoTitle: 'Upcoming Batches — German & Foreign Language Classes',
+      rohiniSeoTitle: 'German Language Course in Rohini, Delhi – A1 to B2 | Edexo',
+    };
+    for (const [k, def] of Object.entries(MAIN)) {
+      const cur = String(d[k] || '').trim() || def;
+      if (short(cur)) d[k] = CURATED[k] || fix(cur);
+    }
+    const MAIN_KW = {
+      seoKeywords: 'German language institute in Delhi, German classes in Rohini, German course in Delhi, German A1 to C2 course, foreign language institute in Delhi, French classes in Delhi, Japanese classes in Delhi, IELTS coaching in Rohini, online German classes, Edexo',
+      coursesSeoKeywords: 'language course fees Delhi, German course fees, German A1 course fees, French course fees, Japanese course fees, foreign language courses in Delhi, online language courses, Edexo courses',
+      blogSeoKeywords: 'learn German blog, German learning tips, study in Germany guide, Ausbildung in Germany, Goethe exam tips, IELTS tips, language learning blog, Edexo blog',
+      contactSeoKeywords: 'Edexo contact, Edexo Rohini address, Edexo Dwarka, German institute contact number Delhi, book free German demo class, language institute near me Rohini, Edexo',
+      faqsSeoKeywords: 'German course FAQs, language course fees questions, online language classes FAQs, Goethe exam questions, study in Germany FAQs, Edexo FAQs',
+      areasSeoKeywords: 'language classes near me, German classes near Rohini, German classes in Pitampura, language institute in North Delhi, German classes in North West Delhi, foreign language classes Delhi NCR, Edexo',
+      enrollSeoKeywords: 'enroll German course, German course admission Delhi, join language course online, pay German course fees online, Edexo enroll',
+      batchesSeoKeywords: 'German classes new batch, upcoming German batches Delhi, German A1 batch Rohini, weekend German classes, language course batch timings, Edexo batches',
+      rohiniSeoKeywords: 'German language course in Rohini, German classes in Rohini, German institute in Rohini, German A1 course Rohini, German coaching Rohini Delhi, Goethe exam preparation Rohini, Edexo Rohini',
+    };
+    for (const [k, v] of Object.entries(MAIN_KW)) if (!String(d[k] || '').trim()) d[k] = v;
+
+    // programs
+    for (const l of (await client.query('select id, name, title, seo_title, seo_keywords from languages')).rows) {
+      const eff = (l.seo_title || '').trim() || (l.title || '').trim() || l.name;
+      const title = short(eff) ? fix(eff) : l.seo_title;
+      const kw = (l.seo_keywords || '').trim() || A.programKeywords({ name: l.name, title: l.title });
+      await client.query('update languages set seo_title = $1, seo_keywords = $2 where id = $3', [title || '', kw, l.id]);
+    }
+    // level courses (an empty SEO title uses the generated "… Course in Delhi & Online – Fees …" title, already 55+)
+    for (const c of (await client.query(`select c.id, c.title, c.level, c.seo_title, c.seo_keywords, l.name as lang, l.category
+      from courses c left join languages l on l.id = c.language_id`)).rows) {
+      const title = (c.seo_title || '').trim() && short(c.seo_title) ? fix(c.seo_title) : c.seo_title;
+      const kw = (c.seo_keywords || '').trim() || A.courseKeywords({ title: c.title, language: c.category === 'kids' ? '' : c.lang, level: c.level });
+      await client.query('update courses set seo_title = $1, seo_keywords = $2 where id = $3', [title || '', kw, c.id]);
+    }
+    // pages
+    const PAGE_CURATED = { franchise: 'Edexo Franchise — Start a Language Training Centre in India' };
+    for (const p of (await client.query('select id, slug, title, kind, seo_title, seo_keywords from pages')).rows) {
+      const eff = (p.seo_title || '').trim() || p.title;
+      const title = short(eff) ? (PAGE_CURATED[p.slug] || fix(eff)) : p.seo_title;
+      const kw = (p.seo_keywords || '').trim() || A.pageKeywords({ title: eff, kind: p.kind, slug: p.slug });
+      await client.query('update pages set seo_title = $1, seo_keywords = $2 where id = $3', [title || '', kw, p.id]);
+    }
+    // locations
+    for (const l of (await client.query('select id, name, seo_title, seo_keywords from locations')).rows) {
+      const place = l.name.replace(/ \(.*\)$/, '');
+      const eff = (l.seo_title || '').trim() || `German & Foreign Language Classes in ${place}`;
+      const title = short(eff) ? fix(eff) : l.seo_title;
+      const kw = (l.seo_keywords || '').trim() || A.locationKeywords({ place });
+      await client.query('update locations set seo_title = $1, seo_keywords = $2 where id = $3', [title || '', kw, l.id]);
+    }
+    // blog posts
+    for (const p of (await client.query('select id, slug, title, category, seo_title, seo_keywords from posts')).rows) {
+      const eff = (p.seo_title || '').trim() || p.title;
+      const title = short(eff) ? fix(eff) : p.seo_title;
+      const kw = (p.seo_keywords || '').trim() || A.pageKeywords({ title: eff, kind: 'post', category: p.category, slug: `blog/${p.slug}` });
+      await client.query('update posts set seo_title = $1, seo_keywords = $2 where id = $3', [title || '', kw, p.id]);
+    }
+  });
+
   data._upgrades = [...done];
   await client.query('update settings set data = $1, updated_at = now() where id = 1', [JSON.stringify(data)]);
 }

@@ -12,6 +12,7 @@ import { pageMeta } from '@/lib/seo';
 export async function generateMetadata(): Promise<Metadata> {
   const st = await getSettings();
   return pageMeta({
+    keywords: s(st, 'contactSeoKeywords'),
     title: s(st, 'contactSeoTitle', 'Contact Edexo — Rohini & Dwarka, Delhi'),
     description: s(st, 'contactSeoDescription', 'Contact Edexo to book a free demo class — WhatsApp, call, email or visit our Rohini and Dwarka centres.'),
     path: '/contact',

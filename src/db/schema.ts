@@ -54,6 +54,7 @@ export const languages = pgTable('languages', {
   homeBlurb: text('home_blurb').default(''),
   seoTitle: text('seo_title').default(''),
   seoDescription: text('seo_description').default(''),
+  seoKeywords: text('seo_keywords').default(''),
   sort: integer('sort').notNull().default(0),
   active: boolean('active').notNull().default(true),
   ...timestamps,
@@ -87,6 +88,7 @@ export const courses = pgTable('courses', {
   published: boolean('published').notNull().default(true),
   seoTitle: text('seo_title').default(''),
   seoDescription: text('seo_description').default(''),
+  seoKeywords: text('seo_keywords').default(''),
   ...timestamps,
 }, (t) => [index('courses_language_idx').on(t.languageId)]);
 
@@ -163,6 +165,7 @@ export const posts = pgTable('posts', {
   published: boolean('published').notNull().default(true),
   seoTitle: text('seo_title').default(''),
   seoDescription: text('seo_description').default(''),
+  seoKeywords: text('seo_keywords').default(''),
   ...timestamps,
 });
 
@@ -202,6 +205,7 @@ export const pages = pgTable('pages', {
   published: boolean('published').notNull().default(true),
   seoTitle: text('seo_title').default(''),
   seoDescription: text('seo_description').default(''),
+  seoKeywords: text('seo_keywords').default(''),
   ...timestamps,
 });
 
@@ -350,6 +354,7 @@ export const locations = pgTable('locations', {
   imageId: integer('image_id').references(() => media.id, { onDelete: 'set null' }),
   seoTitle: text('seo_title').default(''),
   seoDescription: text('seo_description').default(''),
+  seoKeywords: text('seo_keywords').default(''),
   sort: integer('sort').notNull().default(0),
   active: boolean('active').notNull().default(true),
   ...timestamps,

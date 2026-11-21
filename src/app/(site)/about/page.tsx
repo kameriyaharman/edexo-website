@@ -11,7 +11,7 @@ import { Icon } from '@/components/Icon';
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = await getPage('about');
-  return pageMeta({ title: p?.seoTitle || p?.title || 'About Us', description: p?.seoDescription || p?.subtitle, path: '/about', imageId: p?.imageId });
+  return pageMeta({ title: p?.seoTitle || p?.title || 'About Us', description: p?.seoDescription || p?.subtitle, keywords: p?.seoKeywords, path: '/about', imageId: p?.imageId });
 }
 
 export default async function AboutPage() {

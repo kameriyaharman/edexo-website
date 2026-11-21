@@ -28,8 +28,9 @@ export interface Resource {
 }
 
 const seo: ResourceField[] = [
-  { name: 'seoTitle', label: 'SEO title', type: 'text', maxLength: 60, help: 'Shown in Google results. Leave empty to use the name.' },
+  { name: 'seoTitle', label: 'SEO title', type: 'text', maxLength: 70, help: 'Shown in Google results — aim for 55–60 characters. Leave empty to use the name (short titles get an automatic "| Edexo Delhi"-style ending).' },
   { name: 'seoDescription', label: 'SEO description', type: 'textarea', maxLength: 160, help: 'One or two sentences for Google results.' },
+  { name: 'seoKeywords', label: 'SEO keywords', type: 'textarea', maxLength: 320, help: 'Comma-separated, e.g. german a1 course, german classes in rohini. Leave empty for automatic keywords.' },
 ];
 
 const FAQ_HELP = 'Question on one line, answer on the next line(s). Leave an empty line between FAQs.';

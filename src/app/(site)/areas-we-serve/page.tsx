@@ -12,6 +12,7 @@ import { Icon } from '@/components/Icon';
 export async function generateMetadata(): Promise<Metadata> {
   const st = await getSettings();
   return pageMeta({
+    keywords: s(st, 'areasSeoKeywords'),
     title: s(st, 'areasSeoTitle').trim() || 'Areas We Serve — Language Classes across North & North-West Delhi | Edexo',
     description: s(st, 'areasSeoDescription').trim() || 'Edexo German and foreign language classes for students in Rohini, Pitampura, Model Town, North Campus, Burari, Narela, Sonipat and more — online and at our Delhi centres.',
     path: '/areas-we-serve',

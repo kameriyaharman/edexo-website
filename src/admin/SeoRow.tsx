@@ -2,10 +2,11 @@
 
 import { useActionState, useState } from 'react';
 import { saveSeo, type SeoState } from './seo-actions';
+import { longTitle } from '@/lib/seo-auto.mjs';
 
 export type SeoRowData = {
   key: string; url: string; label: string; group: string; live: boolean;
-  title: string; description: string; autoTitle: string; autoDescription: string;
+  title: string; description: string; keywords: string; autoTitle: string; autoDescription: string; autoKeywords: string;
   hidden: Record<string, string>; editHref?: string; noSuffix?: boolean;
 };
 
@@ -21,9 +22,12 @@ export function SeoRow({ row, site }: { row: SeoRowData; site: string }) {
   const [title, setTitle] = useState(row.title);
   const [desc, setDesc] = useState(row.description);
   const shownTitle = title.trim() || row.autoTitle;
-  const fullTitle = row.noSuffix || /edexo/i.test(shownTitle) ? shownTitle : shownTitle + SUFFIX;
+  const typedTitle = row.noSuffix || /edexo/i.test(shownTitle) ? shownTitle : shownTitle + SUFFIX;
+  // the website lengthens titles under 55 characters automatically — show what Google will really get
+  const fullTitle: string = longTitle(typedTitle) || typedTitle;
+  const [kw, setKw] = useState(row.keywords);
   const shownDesc = desc.trim() || row.autoDescription;
-  const dirty = title !== row.title || desc !== row.description;
+  const dirty = title !== row.title || desc !== row.description || kw !== row.keywords;
 
   return (
     <form action={action} className="seo-row" id={row.key}>
@@ -36,16 +40,21 @@ export function SeoRow({ row, site }: { row: SeoRowData; site: string }) {
         <div className="seo-pills">
           {!row.live && <span className="pill-s off" title="Not published — Google does not see this page">Hidden</span>}
           <span className={`pill-s ${row.title || row.description ? 'on' : ''}`}>{row.title || row.description ? 'Custom' : 'Automatic'}</span>
+          <span className={`pill-s ${kw.trim() ? 'on' : ''}`} title="Meta keywords">{kw.trim() ? 'Keywords' : 'Auto keywords'}</span>
         </div>
       </div>
       <div className="seo-grid">
         <label className="seo-field">
-          <span>Google title <Count n={fullTitle.length} ok={[30, 60]} max={65} /></span>
+          <span>Google title <Count n={fullTitle.length} ok={[55, 60]} max={65} /></span>
           <input className="a-input" name="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={row.autoTitle} maxLength={120} />
         </label>
         <label className="seo-field">
           <span>Google description <Count n={shownDesc.length} ok={[70, 160]} max={165} /></span>
           <textarea className="a-input" name="description" rows={2} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={row.autoDescription} maxLength={320} />
+        </label>
+        <label className="seo-field seo-kw">
+          <span>Keywords <span className="muted">(comma-separated)</span></span>
+          <input className="a-input" name="keywords" value={kw} onChange={(e) => setKw(e.target.value)} placeholder={row.autoKeywords} maxLength={320} />
         </label>
       </div>
       <div className="seo-foot">
