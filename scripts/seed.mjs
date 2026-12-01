@@ -704,6 +704,11 @@ async function upgrades() {
     }
   });
 
+  await apply('2026-12-google-tag', async (d) => {
+    // Edexo Google Analytics — Google tag GT-WV8VFFK9 (client, 1 Dec 2026)
+    if (!String(d.ga4Id || '').trim()) d.ga4Id = 'GT-WV8VFFK9';
+  });
+
   data._upgrades = [...done];
   await client.query('update settings set data = $1, updated_at = now() where id = 1', [JSON.stringify(data)]);
 }

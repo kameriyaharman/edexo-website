@@ -290,7 +290,7 @@ export const settingsGroups: SettingsGroup[] = [
     key: 'analytics', title: 'Analytics & tracking',
     description: 'Form submissions, WhatsApp clicks, phone clicks and button clicks are sent to every tag that is filled in.',
     fields: [
-      { name: 'ga4Id', label: 'Google Analytics 4 measurement ID', type: 'text', placeholder: 'G-XXXXXXXXXX', help: 'Leave empty if GA4 is already set up inside Google Tag Manager.' },
+      { name: 'ga4Id', label: 'Google Analytics / Google tag ID', type: 'text', placeholder: 'G-XXXXXXXXXX or GT-XXXXXXX', help: 'GA4 measurement ID (G-…) or Google tag ID (GT-…). Leave empty if GA4 is already set up inside Google Tag Manager.' },
       { name: 'gtmId', label: 'Google Tag Manager container ID', type: 'text', placeholder: 'GTM-XXXXXXX' },
       { name: 'metaPixelId', label: 'Meta (Facebook) Pixel ID', type: 'text', placeholder: '15–16 digit number' },
       { name: 'googleAdsId', label: 'Google Ads conversion ID', type: 'text', placeholder: 'AW-XXXXXXXXX' },

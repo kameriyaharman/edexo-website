@@ -13,7 +13,7 @@ const ok = (v: string, re: RegExp) => (re.test(v) ? v : '');
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const st = await getSettings();
   const gtm = ok(s(st, 'gtmId').trim(), /^GTM-[A-Z0-9]+$/);
-  const ga4 = ok(s(st, 'ga4Id').trim(), /^G-[A-Z0-9]+$/);
+  const ga4 = ok(s(st, 'ga4Id').trim(), /^GT?-[A-Z0-9]+$/);
   const ads = ok(s(st, 'googleAdsId').trim(), /^AW-\d+$/);
   const adsLabel = ok(s(st, 'googleAdsLabel').trim(), /^[\w-]+$/);
   const pixel = ok(s(st, 'metaPixelId').trim(), /^\d{6,20}$/);
