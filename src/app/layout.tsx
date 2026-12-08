@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } }
       : { index: false, follow: false },
     verification: {
-      ...(s(st, 'googleVerification') ? { google: s(st, 'googleVerification') } : {}),
+      ...(s(st, 'googleVerification').trim() ? { google: s(st, 'googleVerification').split(/[\s,]+/).filter(Boolean) } : {}),
       ...(s(st, 'bingVerification') ? { other: { 'msvalidate.01': s(st, 'bingVerification') } } : {}),
     },
   };

@@ -214,7 +214,7 @@ export const settingsGroups: SettingsGroup[] = [
       { name: 'enrollSeoKeywords', label: 'Enroll page — keywords', type: 'textarea', maxLength: 320 },
       { name: 'ogImageId', label: 'Social share image (1200×630)', type: 'image', help: 'Shown when a link is shared on WhatsApp, Facebook, LinkedIn.' },
       { name: 'robotsIndex', label: 'Allow Google to index the website', type: 'boolean', help: 'Keep ON for the live site. The Railway preview address is never indexed.' },
-      { name: 'googleVerification', label: 'Google Search Console verification code', type: 'text', placeholder: 'content value of the google-site-verification tag' },
+      { name: 'googleVerification', label: 'Google Search Console verification code', type: 'text', placeholder: 'content value of the google-site-verification tag', help: 'More than one code? Separate them with a comma — each gets its own tag.' },
       { name: 'bingVerification', label: 'Bing Webmaster verification code', type: 'text' },
       { name: 'llmsIntro', label: 'llms.txt — extra notes for AI assistants', type: 'textarea', rows: 4, help: 'Optional. Added near the top of /llms.txt and /llms-full.txt (both are built automatically from courses, fees, pages and locations).' },
       { name: 'llmsCustom', label: 'llms.txt — replace with my own file', type: 'textarea', rows: 8, help: 'Optional. Paste a complete llms.txt here to serve it instead of the automatic one at /llms.txt. Leave empty for automatic.' },

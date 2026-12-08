@@ -709,6 +709,13 @@ async function upgrades() {
     if (!String(d.ga4Id || '').trim()) d.ga4Id = 'GT-WV8VFFK9';
   });
 
+  await apply('2026-12-search-console-2', async (d) => {
+    // second Google Search Console verification code (client, 8 Dec 2026); keep any existing code
+    const code = 'rV8D0ezJ-r-mUFpcilDx4le00Vo7OhoRLczNoHmhOgg';
+    const cur = String(d.googleVerification || '').split(/[\s,]+/).filter(Boolean);
+    if (!cur.includes(code)) d.googleVerification = [...cur, code].join(', ');
+  });
+
   data._upgrades = [...done];
   await client.query('update settings set data = $1, updated_at = now() where id = 1', [JSON.stringify(data)]);
 }
